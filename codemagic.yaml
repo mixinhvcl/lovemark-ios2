@@ -42,25 +42,41 @@ workflows:
           xcodebuild -resolvePackageDependencies -project LoveMarkIOS.xcodeproj -scheme LoveMarkIOS || true
       - name: 4. Biên dịch ứng dụng cho thiết bị iPhone thật (ARM64) và xuất file .ipa
         script: |
-          echo "Bắt đầu biên dịch cho thiết bị thật..."
+          echo "Bắt đầu biên dịch cho thiết bị thật (ARM64)..."
+          PROJECT_DIR=$(pwd)
+          mkdir -p "$PROJECT_DIR/build"
           xcodebuild build \
             -project LoveMarkIOS.xcodeproj \
             -scheme LoveMarkIOS \
+            -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -configuration Release \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=YES \
-            CODE_SIGNING_ALLOWED=YES || true
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            PROVISIONING_PROFILE="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            2>&1 | tee "$PROJECT_DIR/build/device_build.log" || true
           mkdir -p build/Payload
           APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/*Release-iphoneos/LoveMarkIOS.app" -type d | head -n 1)
           if [ -z "$APP_DIR" ]; then
             APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -name "LoveMarkIOS*.app" -type d | grep "Release-iphoneos" | head -n 1)
           fi
-          if [ -d "$APP_DIR" ]; then
+          if [ -z "$APP_DIR" ]; then
+            APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -name "LoveMarkIOS*.app" -type d | grep -i "iphoneos" | head -n 1)
+          fi
+          if [ -n "$APP_DIR" ] && [ -d "$APP_DIR" ]; then
+            echo "Tìm thấy bản build cho iPhone tại: $APP_DIR"
+            echo "Đang thực hiện ký ad-hoc (kèm quyền Keychain Sharing) cho gói ứng dụng..."
+            codesign --force --deep --sign - --entitlements LoveMarkIOS/LoveMarkIOS.entitlements "$APP_DIR" || true
             cp -r "$APP_DIR" build/Payload/
             cd build && zip -qr LoveMarkIOS.ipa Payload
-            echo "Đã tạo thành công file LoveMarkIOS.ipa (cho iPhone thật)!"
+            echo "Đã tạo thành công file LoveMarkIOS.ipa (cho iPhone thật / BrowserStack)!"
+            ls -lh LoveMarkIOS.ipa
             cd ..
+          else
+            echo "Lỗi: Không tìm thấy gói app cho thiết bị thật sau khi biên dịch!"
+            grep -i "error:" "$PROJECT_DIR/build/device_build.log" | tail -30 || true
           fi
       - name: 5. Đóng gói bản Simulator chuẩn nguyên bản cho máy chủ Appetize.io
         script: |
@@ -102,4 +118,4 @@ workflows:
     artifacts:
       - build/LoveMarkIOS.ipa
       - build/LoveMarkIOS-Simulator.zip
-      - build/sim_build*.log
+      - build/*.log
