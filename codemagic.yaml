@@ -48,9 +48,9 @@ workflows:
             -scheme LoveMarkIOS \
             -destination "generic/platform=iOS" \
             -configuration Release \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO || true
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=YES \
+            CODE_SIGNING_ALLOWED=YES || true
           mkdir -p build/Payload
           APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/*Release-iphoneos/LoveMarkIOS.app" -type d | head -n 1)
           if [ -z "$APP_DIR" ]; then
@@ -73,9 +73,9 @@ workflows:
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -configuration Debug \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=YES \
+            CODE_SIGNING_ALLOWED=YES \
             2>&1 | tee "$PROJECT_DIR/build/sim_build.log"
           echo "Đang định vị thư mục máy ảo chính thức trong Build/Products..."
           SIM_APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/Debug-iphonesimulator/LoveMarkIOS.app" -type d | head -n 1)

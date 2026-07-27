@@ -11,13 +11,14 @@ targets:
     settings:
       base:
         INFOPLIST_FILE: LoveMarkIOS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: LoveMarkIOS/LoveMarkIOS.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: com.example.lovemarkios
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGN_IDENTITY: ""
-        CODE_SIGNING_REQUIRED: NO
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: YES
+        CODE_SIGNING_ALLOWED: YES
     dependencies:
       - package: firebase-ios-sdk
         product: FirebaseAuth
