@@ -10,8 +10,8 @@ enum ProfileState: Equatable {
 }
 
 class ProfileViewModel: ObservableObject {
-    private let auth = Auth.auth()
-    private let db = Database.database().reference()
+    private var auth: Auth { Auth.auth() }
+    private var db: DatabaseReference { Database.database().reference() }
     
     @Published var profileState: ProfileState = .idle
     @Published var nickname: String = ""

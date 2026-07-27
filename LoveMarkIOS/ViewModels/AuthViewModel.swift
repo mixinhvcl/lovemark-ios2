@@ -10,8 +10,8 @@ enum AuthState: Equatable {
 }
 
 class AuthViewModel: ObservableObject {
-    private let auth = Auth.auth()
-    private let db = Database.database().reference()
+    private var auth: Auth { Auth.auth() }
+    private var db: DatabaseReference { Database.database().reference() }
     
     @Published var authState: AuthState = .idle
     @Published var isLoggedIn: Bool = false

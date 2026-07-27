@@ -5,8 +5,8 @@ import FirebaseDatabase
 import Combine
 
 class MapViewModel: ObservableObject {
-    private let auth = Auth.auth()
-    private let db = Database.database().reference()
+    private var auth: Auth { Auth.auth() }
+    private var db: DatabaseReference { Database.database().reference() }
     
     @Published var myLocation: LocationData?
     @Published var myPathSegments: [PathSegment] = []

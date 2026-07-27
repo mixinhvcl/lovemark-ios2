@@ -10,8 +10,8 @@ enum FriendState: Equatable {
 }
 
 class FriendViewModel: ObservableObject {
-    private let auth = Auth.auth()
-    private let db = Database.database().reference()
+    private var auth: Auth { Auth.auth() }
+    private var db: DatabaseReference { Database.database().reference() }
     
     @Published var friendState: FriendState = .idle
     @Published var myFriendCode: String = ""
