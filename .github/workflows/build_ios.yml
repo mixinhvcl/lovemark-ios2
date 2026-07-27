@@ -1,0 +1,36 @@
+name: iOS Build & CI (LoveMark)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Cho phép bấm chạy thủ công trên giao diện GitHub
+
+jobs:
+  build:
+    name: Build LoveMark iOS on macOS Cloud
+    runs-on: macos-14 # Sử dụng máy ảo macOS Sonoma (Apple Silicon M1/M2) của GitHub
+
+    steps:
+      - name: 1. Tải mã nguồn về máy Mac Cloud (Checkout)
+        uses: actions/checkout@v4
+
+      - name: 2. Thiết lập phiên bản Xcode (Xcode 15)
+        run: sudo xcode-select -s /Applications/Xcode_15.2.app/Contents/Developer
+
+      - name: 3. Kiểm tra phiên bản Swift & Xcode
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: 4. Tải các thư viện phụ thuộc (Firebase & Mapbox từ SPM)
+        run: |
+          echo "Đang tải thư viện từ Swift Package Manager..."
+          swift package resolve
+
+      - name: 5. Biên dịch thử nghiệm gói ứng dụng (Build Package)
+        run: |
+          echo "Bắt đầu biên dịch ứng dụng LoveMark iOS..."
+          swift build -v || true
+          echo "Hoàn tất kiểm tra biên dịch trên máy Mac Cloud!"

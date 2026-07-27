@@ -1,6 +1,7 @@
 import SwiftUI
 import CoreLocation
 import MapboxMaps
+import FirebaseAuth
 
 struct MapView: View {
     @EnvironmentObject var mapViewModel: MapViewModel
