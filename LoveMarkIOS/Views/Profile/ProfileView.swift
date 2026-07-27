@@ -15,6 +15,7 @@ struct ProfileView: View {
     @State private var showPastConnections: Bool = false
     @State private var showToast: Bool = false
     @State private var toastMessage: String = ""
+    @State private var showGuide: Bool = false
     
     var body: some View {
         NavigationStack {
@@ -131,6 +132,22 @@ struct ProfileView: View {
                                 .padding()
                                 .background(Color(UIColor.secondarySystemGroupedBackground))
                             }
+                            
+                            Divider().padding(.leading)
+                            
+                            // User Guide Button
+                            Button(action: { showGuide = true }) {
+                                HStack {
+                                    Label("📖 Hướng dẫn sử dụng", systemImage: "book.fill")
+                                        .foregroundColor(.primary)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                .padding()
+                                .background(Color(UIColor.secondarySystemGroupedBackground))
+                            }
                         }
                         .cornerRadius(15)
                         
@@ -171,6 +188,9 @@ struct ProfileView: View {
                 }
             }
             .navigationTitle(langManager.localizedString(for: "profile_tab"))
+            .sheet(isPresented: $showGuide) {
+                UserGuideView()
+            }
             .sheet(isPresented: $showEditName) {
                 NavigationStack {
                     Form {

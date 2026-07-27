@@ -12,6 +12,8 @@ struct MapView: View {
     @State private var showPathSettings: Bool = false
     @State private var showGuide: Bool = false
     @State private var isTakingSnapshot: Bool = false
+    @State private var showFriendSheet: Bool = false
+    @State private var showProfileSheet: Bool = false
     
     // Tính toán khoảng cách giữa 2 người
     var distanceText: String {
@@ -135,37 +137,89 @@ struct MapView: View {
                     .padding(.top, 10)
                 }
                 
-                // Floating Action Buttons on Bottom Right
-                VStack(spacing: 12) {
+                // 1. Locate Buttons on Bottom Right (above floating bar)
+                VStack {
                     Spacer()
                     HStack {
                         Spacer()
                         VStack(spacing: 12) {
-                            // Guide Button
-                            Button(action: { showGuide = true }) {
-                                Image(systemName: "book.fill")
-                                    .font(.title3)
-                                    .foregroundColor(.white)
-                                    .frame(width: 45, height: 45)
-                                    .background(Color(hex: "#FF88A5"))
-                                    .clipShape(Circle())
-                                    .shadow(radius: 4)
+                            if mapViewModel.hasPartner {
+                                Button(action: {
+                                    // Fit both locations
+                                }) {
+                                    Text("👩‍❤️‍👩")
+                                        .font(.system(size: 20))
+                                        .frame(width: 48, height: 48)
+                                        .background(Color.white)
+                                        .clipShape(Circle())
+                                        .shadow(color: .black.opacity(0.15), radius: 5, x: 0, y: 2)
+                                }
+                                
+                                Button(action: {
+                                    // Locate partner
+                                }) {
+                                    Image(systemName: "heart.fill")
+                                        .font(.system(size: 20))
+                                        .foregroundColor(Color(hex: "#FF5E7E"))
+                                        .frame(width: 48, height: 48)
+                                        .background(Color.white)
+                                        .clipShape(Circle())
+                                        .shadow(color: .black.opacity(0.15), radius: 5, x: 0, y: 2)
+                                }
                             }
                             
-                            // Path Settings Button
-                            Button(action: { showPathSettings = true }) {
-                                Image(systemName: "paintpalette.fill")
-                                    .font(.title3)
-                                    .foregroundColor(.white)
-                                    .frame(width: 45, height: 45)
-                                    .background(Color(hex: "#FF5E7E"))
+                            Button(action: {
+                                // Locate me
+                            }) {
+                                Text("📍")
+                                    .font(.system(size: 20))
+                                    .frame(width: 48, height: 48)
+                                    .background(Color.white)
                                     .clipShape(Circle())
-                                    .shadow(radius: 4)
+                                    .shadow(color: .black.opacity(0.15), radius: 5, x: 0, y: 2)
                             }
                         }
-                        .padding(.trailing, 15)
-                        .padding(.bottom, 20)
+                        .padding(.trailing, 16)
+                        .padding(.bottom, 110)
                     }
+                }
+                
+                // 2. Floating Bottom Bar (Identical to Android Row in Card)
+                VStack {
+                    Spacer()
+                    HStack(spacing: 40) {
+                        // Profile Button
+                        Button(action: { showProfileSheet = true }) {
+                            Image(systemName: "person.fill")
+                                .font(.system(size: 24))
+                                .foregroundColor(.gray)
+                        }
+                        
+                        // Connect / Friend Big Button (💞)
+                        Button(action: { showFriendSheet = true }) {
+                            Text("💞")
+                                .font(.system(size: 28))
+                                .frame(width: 60, height: 60)
+                                .background(Color(hex: "#FF5E7E"))
+                                .clipShape(Circle())
+                                .shadow(color: Color(hex: "#FF5E7E").opacity(0.4), radius: 8, x: 0, y: 4)
+                        }
+                        .offset(y: -10)
+                        
+                        // Settings Button
+                        Button(action: { showPathSettings = true }) {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 24))
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    .padding(.horizontal, 30)
+                    .padding(.vertical, 12)
+                    .background(Color.white.opacity(0.95))
+                    .cornerRadius(35)
+                    .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 5)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 }
             }
             .sheet(isPresented: $showAddMemory) {
@@ -184,6 +238,12 @@ struct MapView: View {
             }
             .sheet(isPresented: $showGuide) {
                 UserGuideView()
+            }
+            .sheet(isPresented: $showFriendSheet) {
+                FriendView()
+            }
+            .sheet(isPresented: $showProfileSheet) {
+                ProfileView()
             }
         }
     }
