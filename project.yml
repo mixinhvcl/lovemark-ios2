@@ -1,0 +1,34 @@
+name: LoveMarkIOS
+options:
+  bundleIdPrefix: com.example
+targets:
+  LoveMarkIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: LoveMarkIOS
+    settings:
+      base:
+        INFOPLIST_FILE: LoveMarkIOS/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.lovemarkios
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+    dependencies:
+      - package: firebase-ios-sdk
+        product: FirebaseAuth
+      - package: firebase-ios-sdk
+        product: FirebaseDatabase
+      - package: mapbox-maps-ios
+        product: MapboxMaps
+packages:
+  firebase-ios-sdk:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    from: "10.19.0"
+  mapbox-maps-ios:
+    url: https://github.com/mapbox/mapbox-maps-ios.git
+    from: "11.2.0"

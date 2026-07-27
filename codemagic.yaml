@@ -1,0 +1,105 @@
+workflows:
+  ios-build:
+    name: LoveMark iOS Build & Package (.ipa & Web Simulator)
+    instance_type: mac_mini_m2
+    max_build_duration: 35
+    environment:
+      xcode: latest
+    scripts:
+      - name: 1. Kiểm tra công cụ & cài đặt xcodegen
+        script: |
+          xcodebuild -version
+          swift --version
+          which xcodegen || brew install xcodegen
+      - name: 2. Cấu hình chứng thực Mapbox Token (Chuẩn định dạng .netrc)
+        script: |
+          echo "Đang ghi file chứng thực Mapbox..."
+          echo "machine api.mapbox.com" > ~/.netrc
+          echo "login mapbox" >> ~/.netrc
+          echo "password sk.eyJ1IjoibWl4aW5oIiwiYSI6ImNtcnZzM3l3YTBudTEyeHNoNnNtc2lhcHoifQ.JV4nUqFFCrDrjVyOU8SbLA" >> ~/.netrc
+          chmod 600 ~/.netrc
+          echo "Kiểm tra nội dung chứng thực:"
+          cat ~/.netrc | sed 's/password .*/password [HIDDEN]/'
+      - name: 3. Tạo file dự án Xcode (.xcodeproj) & Tải thư viện SPM
+        script: |
+          echo "=== Kiểm tra cấu trúc thư mục trên máy chủ Codemagic ==="
+          ls -la
+          echo "=== Tìm vị trí mã nguồn ứng dụng ==="
+          SWIFT_DIR=$(find . -name "LoveMarkApp.swift" | head -n 1 | xargs dirname | sed 's|^\./||')
+          echo "Thư mục chứa mã nguồn Swift tìm thấy: '$SWIFT_DIR'"
+          if [ -z "$SWIFT_DIR" ]; then
+            echo "LỖI: Không tìm thấy file code LoveMarkApp.swift trên GitHub! Hãy chắc chắn bạn đã tải toàn bộ thư mục LoveMarkIOS lên web GitHub."
+            exit 1
+          fi
+          if [ "$SWIFT_DIR" != "LoveMarkIOS" ]; then
+            echo "Tự động điều chỉnh đường dẫn trong project.yml sang '$SWIFT_DIR'..."
+            sed -i '' "s|path: LoveMarkIOS|path: $SWIFT_DIR|g" project.yml
+            sed -i '' "s|INFOPLIST_FILE: LoveMarkIOS/Info.plist|INFOPLIST_FILE: $SWIFT_DIR/Info.plist|g" project.yml
+          fi
+          echo "Tạo dự án Xcode chuẩn iOS Application..."
+          xcodegen generate
+          echo "Đang tải thư viện phụ thuộc..."
+          xcodebuild -resolvePackageDependencies -project LoveMarkIOS.xcodeproj -scheme LoveMarkIOS || true
+      - name: 4. Biên dịch ứng dụng cho thiết bị iPhone thật (ARM64) và xuất file .ipa
+        script: |
+          echo "Bắt đầu biên dịch cho thiết bị thật..."
+          xcodebuild build \
+            -project LoveMarkIOS.xcodeproj \
+            -scheme LoveMarkIOS \
+            -destination "generic/platform=iOS" \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO || true
+          mkdir -p build/Payload
+          APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/*Release-iphoneos/LoveMarkIOS.app" -type d | head -n 1)
+          if [ -z "$APP_DIR" ]; then
+            APP_DIR=$(find ~/Library/Developer/Xcode/DerivedData -name "LoveMarkIOS*.app" -type d | grep "Release-iphoneos" | head -n 1)
+          fi
+          if [ -d "$APP_DIR" ]; then
+            cp -r "$APP_DIR" build/Payload/
+            cd build && zip -qr LoveMarkIOS.ipa Payload
+            echo "Đã tạo thành công file LoveMarkIOS.ipa (cho iPhone thật)!"
+            cd ..
+          fi
+      - name: 5. Đóng gói bản Simulator chuẩn nguyên bản cho máy chủ Appetize.io
+        script: |
+          echo "Bắt đầu biên dịch bản máy ảo Simulator chuẩn cho web Appetize.io..."
+          PROJECT_DIR=$(pwd)
+          mkdir -p "$PROJECT_DIR/build"
+          xcodebuild build \
+            -project LoveMarkIOS.xcodeproj \
+            -scheme LoveMarkIOS \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -configuration Debug \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$PROJECT_DIR/build/sim_build.log"
+          echo "Đang định vị thư mục máy ảo chính thức trong Build/Products..."
+          SIM_APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*/Build/Products/Debug-iphonesimulator/LoveMarkIOS.app" -type d | head -n 1)
+          if [ -z "$SIM_APP" ]; then
+            SIM_APP=$(find ~/Library/Developer/Xcode/DerivedData -name "LoveMarkIOS.app" -type d | grep "iphonesimulator" | head -n 1)
+          fi
+          echo "Tìm thấy bản Simulator tại: $SIM_APP"
+          if [ -n "$SIM_APP" ] && [ -f "$SIM_APP/LoveMarkIOS" ]; then
+            echo "=== Kiểm tra dung lượng và kiến trúc của bản Simulator ==="
+            du -sh "$SIM_APP"
+            lipo -info "$SIM_APP/LoveMarkIOS" || true
+            echo "Đóng gói chuẩn cấu trúc rễ (Root-level .app) vào đúng thư mục Artifacts..."
+            rm -f "$PROJECT_DIR/build/LoveMarkIOS-Simulator.zip"
+            cd "$(dirname "$SIM_APP")" && zip -y -r "$PROJECT_DIR/build/LoveMarkIOS-Simulator.zip" "$(basename "$SIM_APP")"
+            echo "Đã đóng gói thành công LoveMarkIOS-Simulator.zip!"
+            ls -lh "$PROJECT_DIR/build/LoveMarkIOS-Simulator.zip"
+          else
+            echo "Lỗi: Không tìm thấy file thực thi hợp lệ trong gói build máy ảo!"
+            echo "=== Lỗi biên dịch ==="
+            grep -i "error:" "$PROJECT_DIR/build/sim_build.log" | tail -30 || true
+            find ~/Library/Developer/Xcode/DerivedData -name "LoveMarkIOS.app" -type d || true
+            exit 1
+          fi
+    artifacts:
+      - build/LoveMarkIOS.ipa
+      - build/LoveMarkIOS-Simulator.zip
+      - build/sim_build*.log

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>vi</string>
+	<key>CFBundleDisplayName</key>
+	<string>LoveMark</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MBXAccessToken</key>
+	<string>pk.eyJ1IjoibWl4aW5oIiwiYSI6ImNtcnZycnVmZzAyNmUyenB4cWNsem9kajcifQ.A4EaYDmPAttgPz6nuummJw</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LoveMark cần quyền truy cập vị trí để hiển thị bạn và người ấy trên bản đồ tình yêu theo thời gian thực.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>LoveMark cần theo dõi vị trí nền để tiếp tục cập nhật khoảng cách giữa hai người ngay cả khi bạn tắt màn hình.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>LoveMark cần quyền sử dụng máy ảnh để bạn chụp ảnh lưu giữ kỷ niệm và đổi ảnh đại diện.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>LoveMark cần quyền truy cập thư viện ảnh để bạn chọn hình ảnh cho các điểm kỷ niệm trên bản đồ.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

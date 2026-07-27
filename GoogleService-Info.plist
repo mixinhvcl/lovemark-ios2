@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyDYXIotsXxiXyo8w33zvUYLQwmBTIqbXvQ</string>
+	<key>GCM_SENDER_ID</key>
+	<string>712687991274</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.lovemark.ios</string>
+	<key>PROJECT_ID</key>
+	<string>lovemark-d704e</string>
+	<key>STORAGE_BUCKET</key>
+	<string>lovemark-d704e.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true/>
+	<key>IS_GCM_ENABLED</key>
+	<true/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:712687991274:ios:a952f2f8d7d4a576679a93</string>
+	<key>DATABASE_URL</key>
+	<string>https://lovemark-d704e-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+</dict>
+</plist>
